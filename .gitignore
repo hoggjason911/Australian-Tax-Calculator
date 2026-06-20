@@ -1,0 +1,5 @@
+# Local Claude Code settings (personal, machine-specific)
+.claude/settings.local.json
+
+# Node (none committed today, but keep history clean if deps are ever added)
+node_modules/

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Australian Tax Estimator 2025–26</title>
+  <meta name="description" content="Estimate your Australian income tax for 2025–26 with a clear breakdown and personalised deduction reminders. General guidance only — not tax advice." />
+  <style>
+    :root {
+      --accent: #0b6e6e;
+      --accent-dark: #084f4f;
+      --accent-soft: #e3f1f1;
+      --ink: #1b2733;
+      --muted: #5a6b7b;
+      --line: #d9e0e6;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --warn-bg: #fff7e6;
+      --warn-line: #f0c879;
+      --good: #1f8a4c;
+      --tax: #c0532b;
+      --medicare: #c99a2e;
+      --help: #6b5bd2;
+      --super: #2f7da8;
+      --take: #1f8a4c;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(16,38,58,.08), 0 8px 24px rgba(16,38,58,.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    a { color: var(--accent-dark); }
+
+    /* Disclaimer banner */
+    .disclaimer {
+      position: sticky; top: 0; z-index: 50;
+      background: #11343a; color: #eaf4f4;
+      font-size: .82rem; padding: .55rem 1rem; text-align: center;
+    }
+    .disclaimer strong { color: #ffd8a8; }
+    .disclaimer a { color: #9fe0e0; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+    .page-head h1 { font-size: 1.6rem; margin: 1rem 0 .25rem; }
+    .page-head p { color: var(--muted); margin: 0 0 1.25rem; max-width: 60ch; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.25rem; align-items: start; }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 1.1rem 1.15rem; margin-bottom: 1.1rem;
+    }
+    .card > h2 { font-size: 1.05rem; margin: 0 0 .85rem; display: flex; align-items: center; gap: .4rem; }
+    .card > h2 .sub { font-weight: 400; color: var(--muted); font-size: .82rem; }
+
+    /* Form */
+    fieldset { border: none; margin: 0; padding: 0; }
+    legend { font-weight: 600; font-size: .9rem; padding: 0; margin-bottom: .5rem; }
+    label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .3rem; }
+    .field { margin-bottom: .9rem; }
+    .field .hint { font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: .2rem; }
+    input[type="number"], input[type="text"], select {
+      width: 100%; padding: .55rem .65rem; font-size: .95rem;
+      border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
+    }
+    input:focus, select:focus, button:focus, summary:focus, .toggle:focus-within { outline: 3px solid var(--accent-soft); outline-offset: 1px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+
+    /* Segmented residency control */
+    .segmented { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .4rem; }
+    .segmented label {
+      margin: 0; text-align: center; padding: .5rem .3rem; border: 1px solid var(--line);
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .82rem; background: #fff;
+    }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .segmented label:has(input:checked) { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Checkbox rows */
+    .check { display: flex; align-items: flex-start; gap: .55rem; margin-bottom: .55rem; font-weight: 500; }
+    .check input { margin-top: .18rem; width: 1.05rem; height: 1.05rem; flex: none; }
+    .check label, .check span.lab { font-weight: 500; font-size: .88rem; margin: 0; }
+
+    details.adv { border: 1px solid var(--line); border-radius: 10px; margin-bottom: .9rem; background: #fbfcfd; }
+    details.adv > summary { cursor: pointer; padding: .7rem .85rem; font-weight: 600; font-size: .92rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.adv > summary::-webkit-details-marker { display: none; }
+    details.adv > summary::after { content: "▸"; color: var(--muted); transition: transform .15s; }
+    details.adv[open] > summary::after { transform: rotate(90deg); }
+    details.adv .adv-body { padding: 0 .85rem .85rem; }
+
+    .info {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--accent-soft);
+      color: var(--accent-dark); font-size: .72rem; font-weight: 700; cursor: help; flex: none;
+    }
+    .badge-verify { font-size: .68rem; background: var(--warn-bg); border: 1px solid var(--warn-line); color: #8a5a00; padding: .05rem .4rem; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+
+    .hidden { display: none !important; }
+
+    /* Results */
+    .headline { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; margin-bottom: 1rem; }
+    .metric { background: var(--accent-soft); border-radius: 10px; padding: .7rem .8rem; }
+    .metric .k { font-size: .72rem; color: var(--accent-dark); text-transform: uppercase; letter-spacing: .03em; font-weight: 700; }
+    .metric .v { font-size: 1.35rem; font-weight: 700; margin-top: .15rem; }
+    .metric.primary { background: var(--accent); color: #fff; }
+    .metric.primary .k { color: #cdeaea; }
+
+    /* Stacked bar chart */
+    .bar { display: flex; height: 30px; border-radius: 7px; overflow: hidden; border: 1px solid var(--line); }
+    .bar > span { display: block; height: 100%; }
+    .legend { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .9rem; margin-top: .7rem; font-size: .82rem; }
+    .legend .item { display: flex; align-items: center; gap: .45rem; }
+    .legend .swatch { width: .8rem; height: .8rem; border-radius: 3px; flex: none; }
+    .legend .amt { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .seg-tax { background: var(--tax); } .sw-tax { background: var(--tax); }
+    .seg-medicare { background: var(--medicare); } .sw-medicare { background: var(--medicare); }
+    .seg-help { background: var(--help); } .sw-help { background: var(--help); }
+    .seg-super { background: var(--super); } .sw-super { background: var(--super); }
+    .seg-take { background: var(--take); } .sw-take { background: var(--take); }
+
+    /* Breakdown */
+    .breakdown { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .breakdown td { padding: .45rem .2rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .breakdown td.amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .breakdown .why { color: var(--muted); font-size: .78rem; }
+    .breakdown tr.total td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: none; font-size: 1rem; }
+    .breakdown tr.sub td { color: var(--good); }
+    .pos { color: var(--tax); } .neg { color: var(--good); }
+
+    /* What-if */
+    .whatif .wi { background: #fbfcfd; border: 1px solid var(--line); border-radius: 9px; padding: .6rem .75rem; margin-bottom: .55rem; }
+    .whatif .wi .delta { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .delta.save { color: var(--good); } .delta.cost { color: var(--tax); }
+
+    .note-box { background: var(--accent-soft); border-radius: 9px; padding: .6rem .75rem; font-size: .82rem; margin-bottom: .9rem; }
+    .warn-box { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 9px; padding: .6rem .75rem; font-size: .83rem; margin-bottom: .8rem; }
+
+    /* Deduction cards */
+    .ded-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .9rem; }
+    .ded-card { border: 1px solid var(--line); border-radius: 10px; padding: .85rem .9rem; background: #fff; display: flex; flex-direction: column; }
+    .ded-card h3 { font-size: .98rem; margin: 0 0 .2rem; }
+    .ded-card .who { color: var(--muted); font-size: .8rem; margin-bottom: .5rem; }
+    .ded-card ul { margin: 0 0 .55rem; padding-left: 1.1rem; font-size: .84rem; }
+    .ded-card ul li { margin-bottom: .25rem; }
+    .ded-card .proof { font-size: .79rem; background: #f4f7f8; border-radius: 7px; padding: .4rem .55rem; margin-bottom: .55rem; }
+    .ded-card .est { font-size: .82rem; font-weight: 600; color: var(--accent-dark); margin-bottom: .55rem; }
+    .ded-card .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .78rem; }
+    .ded-card .gen { color: var(--muted); font-style: italic; }
+    .tick { display: flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 600; background: var(--accent-soft); padding: .35rem .55rem; border-radius: 7px; margin-bottom: .55rem; }
+    .three-test { counter-reset: t; list-style: none; padding: 0; margin: .3rem 0 0; }
+    .three-test li { position: relative; padding-left: 2rem; margin-bottom: .4rem; font-size: .85rem; }
+    .three-test li::before { counter-increment: t; content: counter(t); position: absolute; left: 0; top: 0; width: 1.4rem; height: 1.4rem; background: var(--accent); color: #fff; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+
+    footer { margin-top: 2rem; color: var(--muted); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+    footer a { color: var(--accent-dark); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  </style>
+</head>
+<body>
+  <div class="disclaimer" role="note">
+    <strong>General estimate only — not financial or tax advice.</strong>
+    Based on 2025–26 ATO rates; may not reflect your full circumstances. Verify with the
+    <a href="https://www.ato.gov.au" target="_blank" rel="noopener">ATO (ato.gov.au)</a> or a registered tax agent.
+  </div>
+
+  <main>
+    <div class="page-head">
+      <h1>Australian Income Tax Estimator <span style="color:var(--accent)">2025–26</span></h1>
+      <p>Estimate your tax, see exactly how the figure is built up, and get personalised reminders of
+      deductions you may be able to claim. Everything runs in your browser — nothing is stored or sent.</p>
+    </div>
+
+    <div class="layout">
+      <!-- ============================ INPUTS ============================ -->
+      <form class="inputs" id="form" autocomplete="off">
+        <div class="card">
+          <h2>Your situation</h2>
+
+          <div class="field">
+            <label for="fy">Financial year</label>
+            <select id="fy" name="fy"></select>
+          </div>
+
+          <fieldset class="field">
+            <legend>Residency for tax purposes
+              <span class="info" tabindex="0" title="Residents get the tax-free threshold, Medicare levy and LITO. Foreign residents have no tax-free threshold and pay no Medicare levy. Working holiday makers (visa 417/462) pay a flat 15% on the first $45,000.">i</span>
+            </legend>
+            <div class="segmented" role="radiogroup" aria-label="Residency for tax purposes">
+              <label><input type="radio" name="residency" value="resident" checked /> Resident</label>
+              <label><input type="radio" name="residency" value="foreign" /> Foreign</label>
+              <label><input type="radio" name="residency" value="whm" /> Working holiday</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="grossSalary">Gross annual income (salary/wages)</label>
+            <input type="number" id="grossSalary" name="grossSalary" min="0" step="100" value="90000" inputmode="numeric" />
+            <div class="hint">Australian-sourced income for foreign residents and working holiday makers.</div>
+          </div>
+
+          <div class="check">
+            <input type="checkbox" id="incomeIncludesSuper" name="incomeIncludesSuper" />
+            <span class="lab"><label for="incomeIncludesSuper" style="display:inline">My figure already includes employer super</label>
+              <span class="info" tabindex="0" title="Employer Super Guarantee (12% in 2025–26) is not taxable income to you. If your figure is a total package including super, we back it out before calculating tax.">i</span>
+            </span>
+          </div>
+        </div>
+
+        <details class="adv card" id="advAdjust">
+          <summary>Income adjustments &amp; investments</summary>
+          <div class="adv-body">
+            <div class="row">
+              <div class="field">
+                <label for="salarySacrifice">Salary sacrifice to super (pre-tax)</label>
+                <input type="number" id="salarySacrifice" min="0" step="100" value="0" />
+              </div>
+              <div class="field">
+                <label for="personalDeductibleSuper">Personal deductible super</label>
+                <input type="number" id="personalDeductibleSuper" min="0" step="100" value="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="deductions">Work-related &amp; other deductions (total)</label>
+              <input type="number" id="deductions" min="0" step="50" value="0" />
+              <div class="hint">A single figure. The deductions panel below can estimate and feed numbers in here.</div>
+            </div>
+            <div class="field">
+              <label for="otherTaxableIncome">Other taxable income</label>
+              <input type="number" id="otherTaxableIncome" min="0" step="100" value="0" />
+              <div class="hint">Interest, unfranked dividends, foreign income (residents).</div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="frankedDividends">Franked dividends</label>
+                <input type="number" id="frankedDividends" min="0" step="100" value="0" />
+              </div>
+              <div class="field">
+                <label for="frankingCredits">Franking credits
+                  <span class="info" tabindex="0" title="Franked dividends are 'grossed up' by adding the franking credit to your income, then you claim the credit as an offset — refundable for residents.">i</span>
+                </label>
+                <input type="number" id="frankingCredits" min="0" step="50" value="0" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="netCapitalGain">Net capital gain</label>
+                <input type="number" id="netCapitalGain" min="0" step="100" value="0" />
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end">
+                <div class="check" style="margin:0 0 .9rem">
+                  <input type="checkbox" id="cgtAssetsHeldOver12mo" />
+                  <span class="lab"><label for="cgtAssetsHeldOver12mo" style="display:inline">Asset(s) held &gt; 12 months</label>
+                    <span class="info" tabindex="0" title="Residents get a 50% CGT discount on gains from assets held over 12 months. Foreign residents generally get no discount on post-8-May-2012 gains.">i</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="reportableFringeBenefits">Reportable fringe benefits</label>
+                <input type="number" id="reportableFringeBenefits" min="0" step="100" value="0" />
+              </div>
+              <div class="field">
+                <label for="reportableSuper">Reportable super (extra)</label>
+                <input type="number" id="reportableSuper" min="0" step="100" value="0" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="card">
+          <h2>Levies, loans &amp; family</h2>
+          <div class="check">
+            <input type="checkbox" id="hasHelpDebt" />
+            <span class="lab"><label for="hasHelpDebt" style="display:inline">I have a HECS/HELP or study loan</label>
+              <span class="info" tabindex="0" title="From 1 July 2025, compulsory repayments use a marginal system on repayment income, starting above $67,000.">i</span>
+            </span>
+          </div>
+          <div class="resident-only">
+            <div class="check">
+              <input type="checkbox" id="hasPrivateHospitalCover" />
+              <span class="lab"><label for="hasPrivateHospitalCover" style="display:inline">Private hospital cover for the full year</label>
+                <span class="info" tabindex="0" title="Holding eligible private hospital cover exempts you from the Medicare Levy Surcharge.">i</span>
+              </span>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="family" />
+              <span class="lab"><label for="family" style="display:inline">I have a spouse/partner</label></span>
+            </div>
+            <div class="field">
+              <label for="dependents">Dependent children</label>
+              <input type="number" id="dependents" min="0" step="1" value="0" style="max-width:120px" />
+              <div class="hint">Raises the family Medicare &amp; MLS thresholds.</div>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="seniorPensioner" />
+              <span class="lab"><label for="seniorPensioner" style="display:inline">Senior / pensioner (SAPTO-eligible)</label></span>
+            </div>
+          </div>
+          <p class="resident-only hidden" id="nonResidentLevyNote" style="font-size:.82rem;color:var(--muted);margin:.2rem 0 0"></p>
+        </div>
+
+        <details class="adv card" id="advProfile">
+          <summary>Profile for deduction suggestions (optional)</summary>
+          <div class="adv-body">
+            <div class="row">
+              <div class="field">
+                <label for="occupation">Occupation / industry</label>
+                <select id="occupation"><option value="">— Select —</option></select>
+              </div>
+              <div class="field">
+                <label for="employmentType">Employment type</label>
+                <select id="employmentType">
+                  <option value="employee">Employee</option>
+                  <option value="sole-trader">Sole trader / contractor</option>
+                  <option value="mix">A mix</option>
+                </select>
+              </div>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="worksFromHome" />
+              <span class="lab"><label for="worksFromHome" style="display:inline">I work from home</label></span>
+            </div>
+            <div class="field hidden" id="wfhHoursField">
+              <label for="wfhHoursPerWeek">Hours worked from home per week</label>
+              <input type="number" id="wfhHoursPerWeek" min="0" max="168" step="1" value="0" style="max-width:140px" />
+            </div>
+            <div class="check"><input type="checkbox" id="usesCarOrTools" /><span class="lab"><label for="usesCarOrTools" style="display:inline">I use my own car / tools / equipment for work</label></span></div>
+            <div class="check"><input type="checkbox" id="wearsUniform" /><span class="lab"><label for="wearsUniform" style="display:inline">I wear a compulsory uniform / protective clothing</label></span></div>
+            <div class="check"><input type="checkbox" id="selfEducation" /><span class="lab"><label for="selfEducation" style="display:inline">I'm doing self-education for my current job</label></span></div>
+            <div class="check"><input type="checkbox" id="incomeProtection" /><span class="lab"><label for="incomeProtection" style="display:inline">I hold income protection insurance (outside super)</label></span></div>
+            <div class="check"><input type="checkbox" id="donates" /><span class="lab"><label for="donates" style="display:inline">I donate to registered charities</label></span></div>
+            <fieldset style="margin-top:.4rem">
+              <legend>Investments held</legend>
+              <div class="check"><input type="checkbox" id="inv-shares" /><span class="lab"><label for="inv-shares" style="display:inline">Shares / ETFs</label></span></div>
+              <div class="check"><input type="checkbox" id="inv-rental" /><span class="lab"><label for="inv-rental" style="display:inline">Rental property</label></span></div>
+              <div class="check"><input type="checkbox" id="inv-crypto" /><span class="lab"><label for="inv-crypto" style="display:inline">Crypto</label></span></div>
+            </fieldset>
+          </div>
+        </details>
+      </form>
+
+      <!-- ============================ RESULTS ============================ -->
+      <section class="results" aria-live="polite">
+        <div class="card">
+          <h2>Your estimate <span class="sub" id="resTitle"></span></h2>
+          <div class="headline" id="headline"></div>
+          <div id="warnings"></div>
+
+          <h3 style="font-size:.92rem;margin:.6rem 0 .5rem">Where your income goes</h3>
+          <div class="bar" id="chartBar" role="img" aria-label="Stacked bar of income split"></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+
+        <div class="card">
+          <h2>How it's calculated</h2>
+          <table class="breakdown"><tbody id="breakdown"></tbody></table>
+        </div>
+
+        <div class="card whatif">
+          <h2>What if… <span class="sub">live deltas vs your current estimate</span></h2>
+          <div class="field" style="max-width:200px">
+            <label for="wiSacrifice">Extra salary sacrifice to model</label>
+            <input type="number" id="wiSacrifice" min="0" step="1000" value="10000" />
+          </div>
+          <div id="whatifRows"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================ DEDUCTIONS ============================ -->
+    <section class="card" id="dedPanel">
+      <h2>Deductions you may be able to claim</h2>
+      <div class="note-box" id="dedResidencyNote"></div>
+      <p style="font-weight:600;font-size:.88rem;margin:.2rem 0 .1rem">Every deduction must pass the ATO three-part test:</p>
+      <ol class="three-test" id="threeTest"></ol>
+      <p style="font-size:.8rem;color:var(--muted);margin:.6rem 0 1rem">
+        Tick the items with a dollar estimate to feed them into your calculation above and see the tax impact live.
+        These are general reminders, not guaranteed claims.
+      </p>
+      <div class="ded-grid" id="dedCards"></div>
+    </section>
+
+    <footer>
+      <p><strong>Disclaimer:</strong> This tool provides a general estimate only and is not financial or tax advice.
+      Figures use 2025–26 ATO rates and simplify many rules (e.g. Medicare levy low-income thresholds and some
+      annual figures should be confirmed against the ATO). It does not handle every situation. Always verify with the
+      <a href="https://www.ato.gov.au" target="_blank" rel="noopener">ATO</a> or a registered tax agent.</p>
+      <p>No data is stored or transmitted — all calculations happen locally in your browser.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
